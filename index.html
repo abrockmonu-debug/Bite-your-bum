@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zubi Master: Clean Merge</title>
+    <style>
+        body { margin: 0; background: #020617; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Courier New', monospace; color: #94a3b8; overflow: hidden; }
+        canvas { border: 2px solid #38bdf8; border-radius: 12px; box-shadow: 0 0 50px rgba(56, 189, 248, 0.2); }
+    </style>
+</head>
+<body>
+    <canvas id="zubiMaster" width="1000" height="800"></canvas>
+<script>
+    const canvas = document.getElementById('zubiMaster');
+    const ctx = canvas.getContext('2d');
+
+    const zubiCodes = {
+        0: "Happening", 1: "How", 2: "Zubi", 3: "Baby", 4: "Whatley", 5: "Are", 6: "You", 7: "Hello", 8: "What", 9: "Is", 10: "Goodbye",
+        41: "Help", 60: "Change", 61: "Want", 72: "Yes", 75: "Please", 92: "Finished", 151: "Apple", 158: "Pizza", 189: "Mummy", 1000: "I"
+    };
+
+    // Populate gaps for 190-999
+    for (let i = 190; i < 1000; i++) { if(!zubiCodes[i]) zubiCodes[i] = "Code" + i; }
+
+    let input = "";
+    let translation = "";
+    let history = [];
+
+    function draw() {
+        ctx.fillStyle = "#020617";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Sidebar
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, 280, canvas.height);
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText("ZUBI SYSTEM", 20, 40);
+        
+        ctx.fillStyle = "#475569";
+        ctx.font = "12px monospace";
+        [7, 41, 60, 61, 72, 75, 92, 1000, 158, 189].forEach((code, i) => {
+            ctx.fillText(`${code}: ${zubiCodes[code]}`, 20, 80 + (i * 30));
+        });
+
+        // Main Entry Area
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 50px monospace";
+        ctx.fillText("> " + input + (Math.floor(Date.now()/500)%2==0?"_":""), 640, 200);
+
+        // Current Translation (The Active Thought)
+        ctx.fillStyle = translation.includes("Help") ? "#ef4444" : "#fbbf24";
+        ctx.font = "italic 45px Georgia";
+        ctx.fillText(translation, 640, 350);
+
+        // History Log (The "Merged" sentences)
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(320, 520, 640, 240);
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(320, 520, 640, 240);
+        
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillText("LOGGED SENTENCES", 340, 550);
+        
+        ctx.fillStyle = "#64748b";
+        ctx.font = "16px monospace";
+        history.slice(-6).forEach((msg, i) => {
+            ctx.fillText("• " + msg, 340, 590 + (i * 30));
+        });
+
+        requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (!isNaN(e.key) || e.key === " ") {
+            input += e.key;
+        } else if (e.key === "Backspace") {
+            input = input.slice(0, -1);
+        } else if (e.key === "Enter") {
+            // Check for code 92 (Clear History)
+            if (input.trim() === "92") {
+                history = [];
+            } else if (translation.trim() !== "") {
+                // Add to history and clear workspace to prevent "Doubling"
+                history.push(translation);
+            }
+            input = "";
+        }
+        
+        const parts = input.trim().split(/\s+/);
+        translation = parts.map(p => zubiCodes[p] || "").join(" ");
+    });
+
+    draw();
+</script>
+</body>
+</html>
